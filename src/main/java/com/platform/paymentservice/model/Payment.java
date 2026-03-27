@@ -1,5 +1,6 @@
 package com.platform.paymentservice.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -25,6 +26,7 @@ public class Payment {
   @GeneratedValue(strategy = GenerationType.UUID)
   private String paymentId;
 
+  @Column(unique = true, nullable = false)
   private String orderId;
   private String productId;
   private int quantity;

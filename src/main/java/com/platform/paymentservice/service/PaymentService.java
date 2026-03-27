@@ -29,7 +29,13 @@ public class PaymentService {
   private final KafkaProducerService kafkaProducer;
 
   public void processPayment(ProcessPaymentCommand command) {
-    if (command.getAmount() == null || command.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+    if (paymentRepository.findByOrderId(command.getOrderId()).isPresent()) {
+      log.warn(
+          "Payment already processed for orderId={}, skipping duplicate", command.getOrderId());
+      return;
+    }
+
+    if (command.getAmount() == null || command.getAmount().compareTo(BigDecimal.ZERO) > 0) {
       log.warn(
           "Invalid payment amount for orderId={}: amount={}", command.getOrderId(), command.getAmount());
 
