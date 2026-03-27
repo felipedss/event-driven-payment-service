@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,6 +48,7 @@ class PaymentServiceTest {
     command.setQuantity(2);
     command.setAmount(new BigDecimal("20.00"));
 
+    when(paymentRepository.findByOrderId("order-1")).thenReturn(Optional.empty());
     when(paymentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     paymentService.processPayment(command);
@@ -71,6 +73,7 @@ class PaymentServiceTest {
     command.setQuantity(1);
     command.setAmount(BigDecimal.ZERO);
 
+    when(paymentRepository.findByOrderId("order-1")).thenReturn(Optional.empty());
     when(paymentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     paymentService.processPayment(command);
@@ -94,12 +97,28 @@ class PaymentServiceTest {
     command.setQuantity(1);
     command.setAmount(null);
 
+    when(paymentRepository.findByOrderId("order-1")).thenReturn(Optional.empty());
     when(paymentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
     paymentService.processPayment(command);
 
     verify(kafkaProducer)
         .send(eq("order.payment.failed"), eq("order-1"), any(PaymentProcessingFailedEvent.class));
+  }
+
+  @Test
+  void processPayment_skipsDuplicate_whenPaymentAlreadyExistsForOrder() {
+    ProcessPaymentCommand command = new ProcessPaymentCommand();
+    command.setOrderId("order-1");
+    command.setAmount(new BigDecimal("20.00"));
+
+    when(paymentRepository.findByOrderId("order-1"))
+        .thenReturn(Optional.of(Payment.builder().orderId("order-1").status(PaymentStatus.PROCESSED).build()));
+
+    paymentService.processPayment(command);
+
+    verify(paymentRepository, never()).save(any());
+    verify(kafkaProducer, never()).send(any(), any(), any());
   }
 
   @Test
