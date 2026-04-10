@@ -10,11 +10,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.kafka.support.Acknowledgment;
 
 @ExtendWith(MockitoExtension.class)
 class PaymentCommandConsumerTest {
 
   @Mock private PaymentService paymentService;
+  @Mock private Acknowledgment ack;
   @InjectMocks private PaymentCommandConsumer consumer;
 
   @Test
@@ -25,8 +27,9 @@ class PaymentCommandConsumerTest {
     command.setQuantity(2);
     command.setAmount(new BigDecimal("20.00"));
 
-    consumer.handleProcessPayment(command);
+    consumer.handleProcessPayment(command, ack);
 
     verify(paymentService).processPayment(command);
+    verify(ack).acknowledge();
   }
 }
