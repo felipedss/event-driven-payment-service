@@ -5,6 +5,7 @@ import com.platform.paymentservice.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -17,11 +18,12 @@ public class PaymentCommandConsumer {
   @KafkaListener(
       topics = "${topics.payment.process}",
       groupId = "${spring.kafka.consumer.group-id}")
-  public void handleProcessPayment(ProcessPaymentCommand command) {
+  public void handleProcessPayment(ProcessPaymentCommand command, Acknowledgment ack) {
     log.info(
         "Received ProcessPaymentCommand for orderId={}, amount={}",
         command.getOrderId(),
         command.getAmount());
     paymentService.processPayment(command);
+    ack.acknowledge();
   }
 }

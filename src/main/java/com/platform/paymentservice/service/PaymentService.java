@@ -35,9 +35,11 @@ public class PaymentService {
       return;
     }
 
-    if (command.getAmount() == null || command.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+    if (command.getAmount() == null || command.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
       log.warn(
-          "Invalid payment amount for orderId={}: amount={}", command.getOrderId(), command.getAmount());
+          "Invalid payment amount for orderId={}: amount={}",
+          command.getOrderId(),
+          command.getAmount());
 
       Payment payment =
           Payment.builder()

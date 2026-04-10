@@ -28,6 +28,7 @@ public class Payment {
 
   @Column(unique = true, nullable = false)
   private String orderId;
+
   private String productId;
   private int quantity;
   private BigDecimal amount;

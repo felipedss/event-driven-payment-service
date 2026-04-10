@@ -36,7 +36,8 @@ class PaymentServiceTest {
 
   @BeforeEach
   void setUp() {
-    ReflectionTestUtils.setField(paymentService, "topicPaymentProcessed", "order.payment.processed");
+    ReflectionTestUtils.setField(
+        paymentService, "topicPaymentProcessed", "order.payment.processed");
     ReflectionTestUtils.setField(paymentService, "topicPaymentFailed", "order.payment.failed");
   }
 
@@ -59,8 +60,7 @@ class PaymentServiceTest {
 
     ArgumentCaptor<PaymentProcessedEvent> eventCaptor =
         ArgumentCaptor.forClass(PaymentProcessedEvent.class);
-    verify(kafkaProducer)
-        .send(eq("order.payment.processed"), eq("order-1"), eventCaptor.capture());
+    verify(kafkaProducer).send(eq("order.payment.processed"), eq("order-1"), eventCaptor.capture());
     assertThat(eventCaptor.getValue().getOrderId()).isEqualTo("order-1");
     assertThat(eventCaptor.getValue().getProductId()).isEqualTo("prod-1");
   }
@@ -84,8 +84,7 @@ class PaymentServiceTest {
 
     ArgumentCaptor<PaymentProcessingFailedEvent> eventCaptor =
         ArgumentCaptor.forClass(PaymentProcessingFailedEvent.class);
-    verify(kafkaProducer)
-        .send(eq("order.payment.failed"), eq("order-1"), eventCaptor.capture());
+    verify(kafkaProducer).send(eq("order.payment.failed"), eq("order-1"), eventCaptor.capture());
     assertThat(eventCaptor.getValue().getReason()).contains("Invalid payment amount");
   }
 
@@ -113,7 +112,9 @@ class PaymentServiceTest {
     command.setAmount(new BigDecimal("20.00"));
 
     when(paymentRepository.findByOrderId("order-1"))
-        .thenReturn(Optional.of(Payment.builder().orderId("order-1").status(PaymentStatus.PROCESSED).build()));
+        .thenReturn(
+            Optional.of(
+                Payment.builder().orderId("order-1").status(PaymentStatus.PROCESSED).build()));
 
     paymentService.processPayment(command);
 
